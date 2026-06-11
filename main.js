@@ -97,53 +97,19 @@ const assets = {
   }
 };
 
-let assetsLoaded = false;
-let assetsLoadedCount = 0;
-let totalAssets = 0;
-
 function loadImage(src) {
   const img = new Image();
   img.src = src;
-  totalAssets++;
-  
-  img.onerror = () => {
-    console.warn(`Failed to load image: ${src}`);
-    assetsLoadedCount++;
-  };
-  
-  img.onload = () => {
-    assetsLoadedCount++;
-    if (assetsLoadedCount === totalAssets) {
-      assetsLoaded = true;
-    }
-  };
-  
   return img;
 }
 
 function loadAudio(src) {
   const audio = new Audio(src);
   audio.preload = "auto";
-  totalAssets++;
-  
-  audio.onerror = () => {
-    console.warn(`Failed to load audio: ${src}`);
-    assetsLoadedCount++;
-  };
-  
-  audio.canplay = () => {
-    assetsLoadedCount++;
-    if (assetsLoadedCount === totalAssets) {
-      assetsLoaded = true;
-    }
-  };
-  
   return audio;
 }
 
 function playSound(name) {
-  if (!assetsLoaded) return; // Không phát âm thanh nếu assets chưa tải
-  
   const sound = assets.audio[name];
 
   if (!sound) return;
@@ -605,21 +571,11 @@ function drawSmallScore(value, x, y) {
 }
 
 let lastTime = 0;
-let frameCount = 0;
-const maxFPS = 60; // Giới hạn FPS để tối ưu mobile
-const frameDuration = 1000 / maxFPS;
 
 function gameLoop(currentTime) {
   const deltaTime = currentTime - lastTime;
 
-  // Giới hạn frame rate cho mobile
-  if (deltaTime < frameDuration) {
-    requestAnimationFrame(gameLoop);
-    return;
-  }
-
   lastTime = currentTime;
-  frameCount++;
 
   update();
   draw();
@@ -629,18 +585,6 @@ function gameLoop(currentTime) {
 
 // Khởi tạo game
 setupNewGame();
-
-// Ẩn loading indicator khi assets tải xong
-const loadingIndicator = document.getElementById('loadingIndicator');
-const checkAssetsLoaded = setInterval(() => {
-  if (assetsLoaded) {
-    if (loadingIndicator) {
-      loadingIndicator.classList.add('hidden');
-    }
-    clearInterval(checkAssetsLoaded);
-  }
-}, 100);
-
 requestAnimationFrame(gameLoop);
 
 // Event listeners

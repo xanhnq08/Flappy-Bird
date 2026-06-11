@@ -40,28 +40,6 @@ h1 {
   position: relative;
 }
 
-.loading-indicator {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.9);
-  padding: 20px 40px;
-  border-radius: 8px;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-
-.loading-indicator.hidden {
-  display: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
 canvas {
   display: block;
   width: 324px;
@@ -72,8 +50,6 @@ canvas {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  will-change: contents;
-  -webkit-transform: translate3d(0, 0, 0);
 }
 
 .guide {
