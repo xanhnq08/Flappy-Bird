@@ -229,7 +229,7 @@ function updateGround() {
 }
 
 function updateBird() {
-  bird.velocity += config.gravity;
+  bird.velocity += gravity * deltaTime / 16.67;
   bird.y += bird.velocity;
 }
 
@@ -563,8 +563,15 @@ function drawSmallScore(value, x, y) {
   });
 }
 
-function gameLoop() {
-  update();
+let lastTime = 0;
+
+function gameLoop(currentTime) {
+  const deltaTime = currentTime - lastTime;
+
+  lastTime = currentTime;
+
+  update(deltaTime);
+
   draw();
 
   requestAnimationFrame(gameLoop);
@@ -582,6 +589,8 @@ document.addEventListener("keydown", event => {
 canvas.addEventListener("touchstart", event => {
   event.preventDefault();
   jump();
+},
+{ passive: false
 });
 
 setupNewGame();

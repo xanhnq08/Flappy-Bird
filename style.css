@@ -41,6 +41,7 @@ canvas {
   cursor: pointer; 
   image-rendering: pixelated;
   touch-action: none;
+  user-select: none;
 }
 
 .guide {
