@@ -97,28 +97,69 @@ const assets = {
   }
 };
 
+let assetsLoaded = false;
+let assetsLoadedCount = 0;
+let totalAssets = 0;
+
 function loadImage(src) {
   const img = new Image();
   img.src = src;
+  totalAssets++;
+  
+  img.onerror = () => {
+    console.warn(`Failed to load image: ${src}`);
+    assetsLoadedCount++;
+  };
+  
+  img.onload = () => {
+    assetsLoadedCount++;
+    if (assetsLoadedCount === totalAssets) {
+      assetsLoaded = true;
+    }
+  };
+  
   return img;
 }
 
 function loadAudio(src) {
   const audio = new Audio(src);
   audio.preload = "auto";
+  totalAssets++;
+  
+  audio.onerror = () => {
+    console.warn(`Failed to load audio: ${src}`);
+    assetsLoadedCount++;
+  };
+  
+  audio.canplay = () => {
+    assetsLoadedCount++;
+    if (assetsLoadedCount === totalAssets) {
+      assetsLoaded = true;
+    }
+  };
+  
   return audio;
 }
 
 function playSound(name) {
+  if (!assetsLoaded) return; // Không phát âm thanh nếu assets chưa tải
+  
   const sound = assets.audio[name];
 
   if (!sound) return;
 
-  sound.currentTime = 0;
-
-  sound.play().catch(() => {
-    // Trình duyệt có thể chặn audio nếu user chưa tương tác.
-  });
+  try {
+    sound.currentTime = 0;
+    const playPromise = sound.play();
+    
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Trình duyệt có thể chặn audio nếu user chưa tương tác
+      });
+    }
+  } catch (error) {
+    console.warn(`Failed to play sound: ${name}`, error);
+  }
 }
 
 function randomChoice(list) {
@@ -229,7 +270,7 @@ function updateGround() {
 }
 
 function updateBird() {
-  bird.velocity += gravity * deltaTime / 16.67;
+  bird.velocity += config.gravity;
   bird.y += bird.velocity;
 }
 
@@ -564,19 +605,45 @@ function drawSmallScore(value, x, y) {
 }
 
 let lastTime = 0;
+let frameCount = 0;
+const maxFPS = 60; // Giới hạn FPS để tối ưu mobile
+const frameDuration = 1000 / maxFPS;
 
 function gameLoop(currentTime) {
   const deltaTime = currentTime - lastTime;
 
+  // Giới hạn frame rate cho mobile
+  if (deltaTime < frameDuration) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
   lastTime = currentTime;
+  frameCount++;
 
-  update(deltaTime);
-
+  update();
   draw();
 
   requestAnimationFrame(gameLoop);
 }
 
+// Khởi tạo game
+setupNewGame();
+
+// Ẩn loading indicator khi assets tải xong
+const loadingIndicator = document.getElementById('loadingIndicator');
+const checkAssetsLoaded = setInterval(() => {
+  if (assetsLoaded) {
+    if (loadingIndicator) {
+      loadingIndicator.classList.add('hidden');
+    }
+    clearInterval(checkAssetsLoaded);
+  }
+}, 100);
+
+requestAnimationFrame(gameLoop);
+
+// Event listeners
 canvas.addEventListener("click", jump);
 
 document.addEventListener("keydown", event => {
@@ -592,6 +659,3 @@ canvas.addEventListener("touchstart", event => {
 },
 { passive: false
 });
-
-setupNewGame();
-gameLoop();
